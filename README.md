@@ -1,170 +1,113 @@
-# AI Chatbot with Web Interface
+# AI chatbot
 
-An intelligent chatbot application built with Flask and TensorFlow, featuring natural language processing, user authentication, and a responsive web interface.
+A Flask chatbot backed by a small TensorFlow Keras intent model, trained on the hand-built
+`intents.json` dataset (mostly Ubuntu and Linux help, plus small talk, travel and product
+support questions). It picks a pre-written reply; it does not generate text.
 
-![Chatbot Interface](static/builtin/chat.png)
+![Chat page background](static/builtin/chat.png)
 
-## Features
+## How it works
 
-- **Neural Network-Based Conversations**: Deep learning model trained on custom intents for natural responses
-- **User Authentication System**: Secure login and registration with data persistence
-- **OpenAI Integration**: Enhanced responses using OpenAI's API (optional)
-- **Conversation History**: Persistent chat history across sessions
-- **Contact Form**: Integrated email functionality for user inquiries
-- **Responsive Design**: Modern web interface that works across all devices
+1. The message is lowercased, tokenised and lemmatised with NLTK (WordNet).
+2. It becomes a bag of words: one column per known word, weighted by how rare the word is,
+   scaled to unit length.
+3. A Keras network (one ReLU layer, dropout, softmax) scores every intent.
+4. If the best probability is below the threshold, or no word is known, the bot says it does
+   not understand. Otherwise it returns one of that intent's replies.
 
-## Tech Stack
+Accounts (hashed passwords), chats and history are stored in SQLite under `instance/`.
+Every form carries a CSRF token.
 
-- **Backend**: Python 3.10+, Flask 3.1+
-- **AI/ML**: TensorFlow 2.10+, Keras, NLTK 3.9+
-- **Frontend**: HTML5, CSS3, JavaScript
-- **Data Storage**: JSON for intent patterns and user information
-- **Email Integration**: SMTP for contact form functionality
+## Run it
 
-## Prerequisites
+Needs Python 3.10 or newer. The trained model is in `model/`, so no training is needed.
 
-- Python 3.10 or higher
-- pip (Python package installer)
-- Git (optional, for cloning the repository)
-- Gmail account (for contact form functionality)
-
-## Installation and Setup
-
-1. **Clone the repository** (or download and extract the ZIP file)
-   ```bash
-   git clone https://github.com/krishna-1230/ai_chatbot.git
-   cd chatbot_ai
-   ```
-
-2. **Create and activate a virtual environment**
-   ```bash
-   # Windows
-   python -m venv venv
-   venv\Scripts\activate
-
-   # macOS/Linux
-   python -m venv venv
-   source venv/bin/activate
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Download required NLTK data**
-   ```bash
-   python nltk_download.py
-   ```
-
-5. **Set up environment variables**
-   
-   Create a `.env` file in the project root with the following variables:
-   ```
-   GMAIL_PASS=your_email_password
-   OPENAI_KEY=your_openai_api_key  # Optional, for enhanced responses
-   ```
-
-   Alternatively, set them directly in your environment:
-   ```bash
-   # Windows
-   set GMAIL_PASS=your_email_password
-   set OPENAI_KEY=your_openai_api_key
-
-   # macOS/Linux
-   export GMAIL_PASS=your_email_password
-   export OPENAI_KEY=your_openai_api_key
-   ```
-
-6. **Run the application**
-   ```bash
-   # Windows (using the batch file)
-   run_chatbot.bat
-   
-   # Or directly with Python
-   python main.py
-   ```
-
-7. **Access the application** in your web browser at `http://localhost:5000`
-
-## Project Structure
-
-```
-chatbot_ai/
-├── data.json                # User authentication data
-├── demos.py                 # Demonstration scripts
-├── history_chat.json        # Chat history storage
-├── intents.json             # Training data for the chatbot
-├── K.py                     # Alternative implementation with OpenAI
-├── main.py                  # Main Flask application
-├── nltk_download.py         # Script to download NLTK data
-├── requirements.txt         # Project dependencies
-├── run_chatbot.bat          # Windows launcher script
-├── static/                  # Static assets
-│   ├── builtin/            # Built-in images
-│   └── uploads/            # User uploads
-└── templates/               # HTML templates
-    ├── about.html
-    ├── base.html
-    ├── chatbot.html
-    └── ...
+```bash
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python nltk_download.py        # once, downloads WordNet
+python main.py                 # http://127.0.0.1:5000
 ```
 
-## Usage
+On Windows, `run_chatbot.bat` starts it once the steps above are done.
 
-1. **Registration/Login**: Create an account or sign in with existing credentials
-2. **Chat Interface**: Interact with the AI chatbot through the user-friendly interface
-3. **View History**: Access your past conversations in the history section
-4. **Contact**: Reach out through the contact form for support or inquiries
+The contact form sends mail only if `GMAIL_USER` and `GMAIL_PASS` are set; copy
+`.env.example` to `.env`. Without them it says the message was not sent.
 
-## Customization
+This runs Flask's development server and is meant for local use. There is no rate limiting.
 
-### Training the Model with Custom Intents
+## Train
 
-1. Edit the `intents.json` file to add new patterns and responses
-2. Run the training script to update the model:
-   ```bash
-   python demos.py
-   ```
+```bash
+python train.py
+```
 
-### Switching Between Models
+Takes about a minute on a desktop CPU. It overwrites `model/`. Run it after editing
+`intents.json`; the server refuses to start with a model that does not match the file.
 
-The project includes two main implementations:
-- `main.py`: Standard neural network model
-- `K.py`: Enhanced model with OpenAI integration
+### Data cleaning
 
-To use the OpenAI-enhanced version:
-1. Ensure you have set the `OPENAI_KEY` environment variable
-2. Run `python K.py` instead of `main.py`
+The raw file has 1,523 intents and 5,907 patterns. Before training, `nlu.clean_intents`
+drops replies containing unfilled slots such as `[Product Name]` (and intents left with no
+reply), and merges intents that share a pattern the model could not tell apart. That leaves
+1,248 intents and 5,076 patterns, about 4 per intent.
 
-## Security Considerations
+## Results
 
-- User passwords are stored in plain text in `data.json` - in a production environment, implement proper password hashing
-- For production use, implement proper session management and CSRF protection
-- Consider using a database instead of JSON files for data storage in production
+From `python train.py` (seed 42); the full numbers are in `model/metrics.json`. One pattern
+per intent (where it has at least three) was held out for testing and one for validation:
+2,594 train, 1,241 validation, 1,241 test. Model settings and the threshold (0.68) were
+chosen on validation data.
 
-## Future Enhancements
+| On 1,241 held-out patterns               | Result |
+| ---------------------------------------- | ------ |
+| Right intent ranked first                | 47.6%  |
+| Baseline: nearest average bag of words   | 37.7%  |
+| Baseline: always the most common intent  | 0.1%   |
+| With the threshold: answered correctly   | 35.2%  |
+| With the threshold: answered wrongly     | 17.3%  |
+| With the threshold: "I don't understand" | 47.5%  |
 
-- Database integration (SQLite, PostgreSQL)
-- Password hashing and enhanced security
-- Multi-language support
-- Voice interaction capabilities
-- Personalized responses based on user history
-- Docker containerization
+On 30 off-topic test messages written by hand (`eval/off_topic.json`), 87% were refused.
 
-## Troubleshooting
+The shipped model is then refitted on all 5,076 patterns with the same settings, so the
+held-out figures describe the model trained on the split, not the shipped weights. The
+shipped model refuses 80% of the same off-topic messages.
 
-- **NLTK Data Issues**: If you encounter NLTK-related errors, run `python nltk_download.py`
-- **Email Sending Failures**: Ensure your Gmail account allows less secure apps or use App Passwords
-- **Model Training Issues**: Try reducing batch size in `demos.py` if you encounter memory errors
+## Known limits
 
-## License
+- **Accuracy is low.** With about two training patterns per intent in the split, the model
+  gets fewer than half of unseen paraphrases right. More patterns per intent, or merging
+  overlapping intents by hand, matters more than a bigger network.
+- Many intents overlap ("monitor system logs" and "view system logs" are separate), which
+  counts against accuracy even when the reply would be acceptable.
+- The test patterns come from the same dataset and phrasing style as the training ones. Real
+  users would likely do worse.
+- A bag of words ignores word order and does not know synonyms or typos.
+- Each message is handled on its own; there is no conversation context.
+- The replies come with the dataset and have not been fact-checked, including shell commands.
 
-[MIT License](LICENSE)
+## Test
 
-## Contact
+```bash
+pytest
+```
 
-For questions, support, or contributions, please:
-- Submit an issue on GitHub
-- Contact through the application's contact form
-- Email: your.email@example.com (replace with your actual contact email) 
+No network or credentials needed (WordNet must already be downloaded). It checks the data
+cleaning and splits, that the committed model classifies its own patterns and beats the
+baselines, a small train/save/load round trip, and the web flows.
+
+## Files
+
+```
+main.py          web app
+nlu.py           cleaning, bag of words, inference
+train.py         training and evaluation
+storage.py       SQLite accounts and messages
+mailer.py        contact form email
+model/           trained model, vocabulary, metrics
+eval/            off-topic messages for the threshold
+templates/       pages
+tests/           pytest suite
+```

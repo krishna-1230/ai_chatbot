@@ -1,17 +1,7 @@
-# import nltk
-# nltk.download('punkt')
-# nltk.download('wordnet') 
-# nltk.download('punkt_tab')
+"""Download the one NLTK data package the lemmatiser needs: python nltk_download.py"""
+import sys
 
 import nltk
-import tensorflow as tf
 
-# Download required NLTK data packages
-nltk.download('punkt')
-nltk.download('wordnet')
-
-# Check GPU availability for TensorFlow
-print("Num GPUs Available: ", len(tf.config.list_physical_devices('GPU')))
-print(tf.config.list_physical_devices('GPU'))
-
-print("NLTK data packages successfully downloaded.")
+if not nltk.download("wordnet"):
+    sys.exit("Could not download WordNet. Check your network connection and try again.")

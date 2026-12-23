@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: #fff; font-family: Arial, sans-serif; line-height: 1.5;
+  background: #0f202a center / cover no-repeat fixed;
+}
+body.first { background-image: url("builtin/first.png"); }
+body.second { background-image: url("builtin/second.png"); }
+body.auth { background-image: url("builtin/third_a.png"); }
+body.home { background-image: url("builtin/main1.png"); }
+body.chat { background-image: url("builtin/chat.png"); background-color: #2d74dc; }
+body.about { background-image: url("builtin/about.png"); }
+body.contact { background-image: url("builtin/contact_thankyou.png"); }
+
+nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: #333; }
+nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0; padding: 0; list-style: none; }
+nav a { color: #fff; font-weight: bold; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav form { margin: 0; }
+
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
+main.narrow { max-width: 420px; }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; gap: 20px; }
+.panel { background: rgba(20, 30, 40, 0.65); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 10px; padding: 24px; }
+h1 { margin-top: 0; }
+
+label { display: block; margin-bottom: 4px; font-weight: bold; }
+input, textarea { width: 100%; margin-bottom: 16px; padding: 10px; border: 0; border-radius: 6px; font: inherit; color: #222; }
+button, .button {
+  display: inline-block; padding: 10px 24px; border: 2px solid #fff; border-radius: 1000px;
+  background: #333; color: #fff; font: inherit; font-weight: bold; cursor: pointer; text-decoration: none;
+}
+button:hover, button:focus-visible, .button:hover, .button:focus-visible { background: #e8e8e8; color: #222; }
+nav button { padding: 2px 14px; }
+.button.big { min-width: 280px; padding: 16px; font-size: 22px; text-align: center; text-transform: uppercase; }
+
+.flash { padding: 10px 14px; margin-bottom: 16px; border-radius: 6px; background: #8a2c2c; }
+.log { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; margin-bottom: 16px; }
+.msg { max-width: 75%; padding: 8px 14px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.you { align-self: flex-end; background: #936150; }
+.msg.bot { align-self: flex-start; background: #4d4d4e; }
+.row { display: flex; gap: 8px; }
+.row input { margin: 0; }

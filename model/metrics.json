@@ -1,0 +1,35 @@
+{
+  "data": {
+    "raw_intents": 1523,
+    "raw_patterns": 5907,
+    "intents": 1248,
+    "patterns": 5076,
+    "vocabulary": 1976,
+    "train": 2594,
+    "validation": 1241,
+    "test": 1241,
+    "off_topic_validation": 30,
+    "off_topic_test": 30
+  },
+  "settings": {
+    "seed": 42,
+    "hidden": 512,
+    "epochs": 43,
+    "threshold": 0.68
+  },
+  "test": {
+    "top1_accuracy": 0.47622884770346496,
+    "answered_correctly": 0.35213537469782435,
+    "answered_wrongly": 0.17324738114423852,
+    "refused": 0.47461724415793716,
+    "off_topic_refused": 0.8666666666666667
+  },
+  "baselines": {
+    "majority_class_accuracy": 0.0008058017727639,
+    "nearest_centroid_accuracy": 0.37711522965350525
+  },
+  "shipped_model": {
+    "off_topic_refused": 0.8,
+    "training_accuracy": 0.9976359338061466
+  }
+}

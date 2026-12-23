@@ -1,2 +1,13 @@
-"intent_model_best.h5" 
-venv
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+instance/
+*.db
+*.log
+*.h5
+
+# Old user records, no longer used
+data.json
+history_chat.json
